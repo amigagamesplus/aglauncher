@@ -1,0 +1,13 @@
+[project]
+name = "ag-db-builder-poc"
+version = "0.1.0"
+description = "Proof of concept for AG+ Database Builder"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+agdb-poc = "agdb_builder.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
