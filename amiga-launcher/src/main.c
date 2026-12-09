@@ -492,7 +492,7 @@ static void draw_search_box(struct RastPort *rp, const char *query, BOOL not_fou
 static void draw_screen(struct RastPort *rp, int top, int sel, int lang)
 {
     SetAPen(rp, 0); RectFill(rp, 0, 0, 319, 255);
-    txt(rp, 6, 2, 6, "AG+ LAUNCHER alpha 0.1", 200);
+    txt(rp, 6, 2, 6, "AG+ LAUNCHER alpha 0.2", 200);
     panel(rp, 4, 14, 148, 222);
     panel(rp, 156, 14, 160, 124);
     panel(rp, 156, 142, 160, 94);
