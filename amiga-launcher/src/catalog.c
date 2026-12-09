@@ -295,6 +295,16 @@ static int read_game(JsonParser *parser, CatalogGame *game)
             if (!read_json_string(parser, game->title, sizeof(game->title))) return 0;
         } else if (strcmp(key, "packages") == 0) {
             if (!read_packages(parser, game)) return 0;
+        } else if (strcmp(key, "publisher") == 0) {
+            if (!read_json_string(parser, game->publisher, sizeof(game->publisher))) return 0;
+        } else if (strcmp(key, "developer") == 0) {
+            if (!read_json_string(parser, game->developer, sizeof(game->developer))) return 0;
+        } else if (strcmp(key, "year") == 0) {
+            if (!read_json_string(parser, game->year, sizeof(game->year))) return 0;
+        } else if (strcmp(key, "players") == 0) {
+            if (!read_json_string(parser, game->players, sizeof(game->players))) return 0;
+        } else if (strcmp(key, "languages") == 0) {
+            if (!read_json_string(parser, game->languages, sizeof(game->languages))) return 0;
         } else if (!skip_value(parser, 0)) {
             return 0;
         }

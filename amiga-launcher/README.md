@@ -15,13 +15,14 @@ aglauncher database-builder/workspace/export/games.idx
 ```
 
 The catalog must be a JSON array. Each entry must have a string `title` and may have a `packages`
-array of strings. The launcher shows the first package and indicates how many additional packages
-are available.
+array of strings. Optional `publisher`, `developer`, `year`, `players`, and `languages` strings are
+shown in the details panel. The launcher shows the first package and indicates how many additional
+packages are available.
 
 Builds must compile and link both `src/main.c` and `src/catalog.c`.
 
-The current generated workspace catalog is a limited sample unless it was generated with a larger
-`database-builder` import limit.
+The bundled catalog is a limited 39-game sample with metadata from accepted OpenRetro matches.
+Generate an updated catalog with `database-builder --openretro` before replacing `data/games.idx`.
 
 ## GitHub Actions artifact
 

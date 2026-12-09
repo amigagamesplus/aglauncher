@@ -18,7 +18,9 @@ int main(int argc, char **argv)
     const char *valid =
         "["
         "{\"id\":\"one\",\"title\":\"A \\\"Great\\\" Game\","
-        "\"packages\":[\"game_v1.lha\",\"game_v2.lha\"]},"
+        "\"packages\":[\"game_v1.lha\",\"game_v2.lha\"],"
+        "\"publisher\":\"Psygnosis\",\"developer\":\"Art and Magic\","
+        "\"year\":\"1992\",\"players\":\"1 - 4 (1)\",\"languages\":\"English\"},"
         "{\"title\":\"Pe\\u00f1a\",\"packages\":[]}"
         "]";
     Catalog catalog = {NULL, 0};
@@ -30,6 +32,11 @@ int main(int argc, char **argv)
     assert(strcmp(catalog.games[0].title, "A \"Great\" Game") == 0);
     assert(strcmp(catalog.games[0].first_package, "game_v1.lha") == 0);
     assert(catalog.games[0].package_count == 2);
+    assert(strcmp(catalog.games[0].publisher, "Psygnosis") == 0);
+    assert(strcmp(catalog.games[0].developer, "Art and Magic") == 0);
+    assert(strcmp(catalog.games[0].year, "1992") == 0);
+    assert(strcmp(catalog.games[0].players, "1 - 4 (1)") == 0);
+    assert(strcmp(catalog.games[0].languages, "English") == 0);
     assert(strcmp(catalog.games[1].title, "Pe\xc3\xb1" "a") == 0);
     assert(catalog.games[1].package_count == 0);
     fclose(stream);

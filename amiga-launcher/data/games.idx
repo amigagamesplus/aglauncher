@@ -4,7 +4,12 @@
     "title": "1000cc Turbo",
     "packages": [
       "1000ccTurbo_v1.0.lha"
-    ]
+    ],
+    "publisher": "Impressions",
+    "developer": "Max Design",
+    "year": "1990",
+    "players": "1",
+    "languages": "en"
   },
   {
     "id": "game-a6cb2ee701a1",
@@ -22,7 +27,12 @@
       "1869_v1.2.lha",
       "1869_v1.2_De_0417.lha",
       "1869_v1.2_Pl.lha"
-    ]
+    ],
+    "publisher": "Flair",
+    "developer": "Max Design",
+    "year": "1993",
+    "players": "1 - 4 (1)",
+    "languages": "en"
   },
   {
     "id": "game-3cf2e7b1319b",
@@ -36,7 +46,12 @@
     "title": "1st Division Manager",
     "packages": [
       "1stDivisionManager_v1.0_1800.lha"
-    ]
+    ],
+    "publisher": "Codemasters",
+    "developer": "Cirrus",
+    "year": "1992",
+    "players": "1",
+    "languages": "en"
   },
   {
     "id": "game-01c7b56ac2df",
@@ -73,49 +88,81 @@
     "title": "3D Construction Kit",
     "packages": [
       "3DConstructionKit_v1.0_1765.lha"
-    ]
+    ],
+    "publisher": "Domark",
+    "developer": "Incentive",
+    "year": "1991",
+    "players": "1",
+    "languages": "en, de, fr, it"
   },
   {
     "id": "game-f487c790a696",
     "title": "3D Galax",
     "packages": [
       "3DGalax_v1.0_1085.lha"
-    ]
+    ],
+    "publisher": "Gremlin",
+    "year": "1989",
+    "players": "1",
+    "languages": "en"
   },
   {
     "id": "game-127b68cfa592",
     "title": "3D Pool",
     "packages": [
       "3DPool_v1.2_0621.lha"
-    ]
+    ],
+    "publisher": "Firebird",
+    "developer": "Aardvark",
+    "year": "1989",
+    "players": "1 - 2 (1)",
+    "languages": "en"
   },
   {
     "id": "game-042848603803",
     "title": "3D World Boxing",
     "packages": [
       "3DWorldBoxing_v1.0_2223.lha"
-    ]
+    ],
+    "publisher": "Simulmondo",
+    "year": "1992",
+    "players": "1 -2 (2)",
+    "languages": "en, de, fr, it"
   },
   {
     "id": "game-66a87a74e3e1",
     "title": "3D World Soccer",
     "packages": [
       "3DWorldSoccer_v1.0.lha"
-    ]
+    ],
+    "publisher": "Simulmondo",
+    "developer": "Simulmondo",
+    "year": "1992",
+    "players": "1",
+    "languages": "en, de, fr, it"
   },
   {
     "id": "game-90f149ae917d",
     "title": "3D World Tennis",
     "packages": [
       "3DWorldTennis_v1.0_2224.lha"
-    ]
+    ],
+    "publisher": "Simulmondo",
+    "year": "1992",
+    "players": "1 - 2 (2)",
+    "languages": "en, de, fr, it"
   },
   {
     "id": "game-cc6d50397bc9",
     "title": "4D Sports Boxing",
     "packages": [
       "4DSportsBoxing_v1.3b_0421.lha"
-    ]
+    ],
+    "publisher": "Mindscape",
+    "developer": "Distinctive Software Inc.",
+    "year": "1991",
+    "players": "1 - 2 (2)",
+    "languages": "en"
   },
   {
     "id": "game-06a9a526b5a3",
@@ -129,14 +176,24 @@
     "title": "4D Sports Driving",
     "packages": [
       "4DSportsDriving_v1.2_1461.lha"
-    ]
+    ],
+    "publisher": "Mindscape",
+    "developer": "Distinctive",
+    "year": "1992",
+    "players": "1",
+    "languages": "en en"
   },
   {
     "id": "game-f9ee753b435f",
     "title": "4th & Inches",
     "packages": [
       "4th&Inches_v1.1_1230.lha"
-    ]
+    ],
+    "publisher": "Accolade",
+    "developer": "Sculptured",
+    "year": "1988",
+    "players": "1 -2 (2)",
+    "languages": "en"
   },
   {
     "id": "game-feb186aca79e",
@@ -150,7 +207,12 @@
     "title": "5th Gear",
     "packages": [
       "5thGear_v1.0_1001.lha"
-    ]
+    ],
+    "publisher": "Hewson",
+    "developer": "Micro Wish",
+    "year": "1990",
+    "players": "1",
+    "languages": "en"
   },
   {
     "id": "game-0edf2024599e",
@@ -222,7 +284,12 @@
     "packages": [
       "Aaargh!_v0.1_Arcadia.lha",
       "Aaargh!_v1.0a_0511.lha"
-    ]
+    ],
+    "publisher": "Melbourne House",
+    "developer": "Sculptured Software",
+    "year": "1988",
+    "players": "1 - 2 (2)",
+    "languages": "en"
   },
   {
     "id": "game-0bf5d59d87bc",
@@ -245,21 +312,35 @@
     "title": "ABC Monday Night Football",
     "packages": [
       "ABCMondayNightFootball_v1.01_NTSC_1495.lha"
-    ]
+    ],
+    "publisher": "Data East",
+    "developer": "Monarch Development",
+    "year": "1990",
+    "players": "1-2 (2)",
+    "languages": "en"
   },
   {
     "id": "game-0b8c31dd3a4c",
     "title": "Abracadabra",
     "packages": [
       "Abracadabra_v1.1_2451.lha"
-    ]
+    ],
+    "publisher": "Coktel",
+    "year": "1991",
+    "players": "1",
+    "languages": "en, de, es, fr, it"
   },
   {
     "id": "game-cb2766cf39b9",
     "title": "Academy",
     "packages": [
       "Academy_v1.2_2943.lha"
-    ]
+    ],
+    "publisher": "CRL",
+    "developer": "ComTec",
+    "year": "1988",
+    "players": "1",
+    "languages": "en"
   },
   {
     "id": "game-7d43cedd10c2",
@@ -267,7 +348,11 @@
     "packages": [
       "AceBall_v1.0_Pl.lha",
       "AceBall_v1.0_Pl_AGA.lha"
-    ]
+    ],
+    "publisher": "Tim Soft",
+    "year": "1995",
+    "players": "1 - 2 (2)",
+    "languages": "pl"
   },
   {
     "id": "game-6d5fd5c7d1b4",
@@ -281,6 +366,11 @@
     "title": "Action Fighter",
     "packages": [
       "ActionFighter_v1.3.1_1243.lha"
-    ]
+    ],
+    "publisher": "Sega / Firebird",
+    "developer": "Core",
+    "year": "1989",
+    "players": "1",
+    "languages": "en"
   }
 ]

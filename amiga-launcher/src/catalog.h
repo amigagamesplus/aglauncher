@@ -6,10 +6,20 @@
 
 #define CATALOG_TITLE_CAP 96
 #define CATALOG_PACKAGE_CAP 96
+#define CATALOG_PUBLISHER_CAP 32
+#define CATALOG_DEVELOPER_CAP 32
+#define CATALOG_YEAR_CAP 8
+#define CATALOG_PLAYERS_CAP 16
+#define CATALOG_LANGUAGES_CAP 32
 
 typedef struct {
     char title[CATALOG_TITLE_CAP];
     char first_package[CATALOG_PACKAGE_CAP];
+    char publisher[CATALOG_PUBLISHER_CAP];
+    char developer[CATALOG_DEVELOPER_CAP];
+    char year[CATALOG_YEAR_CAP];
+    char players[CATALOG_PLAYERS_CAP];
+    char languages[CATALOG_LANGUAGES_CAP];
     int package_count;
 } CatalogGame;
 

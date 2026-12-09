@@ -169,19 +169,48 @@ static void draw_info(struct RastPort *rp, int sel)
 {
     CatalogGame *game = &catalog.games[sel];
     char buf[CATALOG_PACKAGE_CAP + 24];
+    int y = 164;
 
     SetAPen(rp, 1);
     RectFill(rp, 158, 144, 313, 233);
     txt(rp, 164, 148, 6, game->title, 150);
     SetAPen(rp, 2);
     RectFill(rp, 164, 159, 307, 159);
+
+    if (game->publisher[0]) {
+        sprintf(buf, "Pub: %s", game->publisher);
+        txt(rp, 164, y, 5, buf, 150);
+        y += 12;
+    }
+    if (game->developer[0]) {
+        sprintf(buf, "Dev: %s", game->developer);
+        txt(rp, 164, y, 5, buf, 150);
+        y += 12;
+    }
+    if (game->year[0] || game->players[0]) {
+        if (game->year[0] && game->players[0]) {
+            sprintf(buf, "%s - %s players", game->year, game->players);
+        } else if (game->year[0]) {
+            sprintf(buf, "%s", game->year);
+        } else {
+            sprintf(buf, "%s players", game->players);
+        }
+        txt(rp, 164, y, 5, buf, 150);
+        y += 12;
+    }
+    if (game->languages[0]) {
+        sprintf(buf, "Lang: %s", game->languages);
+        txt(rp, 164, y, 5, buf, 150);
+        y += 12;
+    }
     if (game->first_package[0]) {
         sprintf(buf, "WHDLoad: %s", game->first_package);
-        txt(rp, 164, 164, 5, buf, 150);
+        txt(rp, 164, y, 5, buf, 150);
+        y += 12;
     }
     if (game->package_count > 1) {
         sprintf(buf, "+%d packages", game->package_count - 1);
-        txt(rp, 164, 176, 5, buf, 150);
+        txt(rp, 164, y, 5, buf, 150);
     }
     dither_corner(rp, 313, 144, -1,  1);
     dither_corner(rp, 313, 233, -1, -1);
