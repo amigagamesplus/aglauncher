@@ -214,46 +214,6 @@ static const char *language_name(const char *code, int lang)
     return code;
 }
 
-static void format_languages(const char *codes, int lang, char *output, size_t capacity)
-{
-    char token[CATALOG_LANGUAGES_CAP];
-    char previous[CATALOG_LANGUAGES_CAP] = "";
-    size_t used = 0;
-    const char *cursor = codes;
-
-    if (capacity == 0) return;
-    output[0] = '\0';
-
-    while (*cursor) {
-        const char *start;
-        const char *name;
-        const char *separator;
-        size_t token_length, separator_length, name_length;
-
-        while (*cursor == ' ' || *cursor == ',') cursor++;
-        if (!*cursor) break;
-        start = cursor;
-        while (*cursor && *cursor != ' ' && *cursor != ',') cursor++;
-        token_length = (size_t)(cursor - start);
-        if (token_length >= sizeof(token)) token_length = sizeof(token) - 1;
-        memcpy(token, start, token_length);
-        token[token_length] = '\0';
-
-        if (strcmp(token, previous) == 0) continue;
-        strcpy(previous, token);
-        name = language_name(token, lang);
-        separator = used ? ", " : "";
-        separator_length = strlen(separator);
-        name_length = strlen(name);
-        if (used + separator_length + name_length >= capacity) break;
-        memcpy(output + used, separator, separator_length);
-        used += separator_length;
-        memcpy(output + used, name, name_length);
-        used += name_length;
-        output[used] = '\0';
-    }
-}
-
 static void txt_fitted(struct RastPort *rp, int x, int y, int pen, const char *text, int maxw)
 {
     char fitted[CATALOG_PACKAGE_CAP + 80];
@@ -283,24 +243,84 @@ static void txt_fitted(struct RastPort *rp, int x, int y, int pen, const char *t
     txt(rp, x, y, pen, fitted, maxw);
 }
 
-static int draw_info_pair(struct RastPort *rp, int y, const char *label, const char *value)
-{
-    char heading[32];
-    int label_width;
+#define INFO_TAG_LEFT 164
+#define INFO_TAG_RIGHT 297
+#define INFO_TAG_BOTTOM 231
+#define INFO_TAG_HEIGHT 9
 
-    sprintf(heading, "%s:", label);
-    label_width = txt_width(heading);
-    txt(rp, 164, y, 3, heading, label_width);
-    txt_fitted(rp, 164 + label_width + 4, y, 5, value, 150 - label_width - 4);
-    return y + 12;
+struct InfoTagCloud {
+    int x;
+    int y;
+};
+
+static int draw_info_tag(struct RastPort *rp, struct InfoTagCloud *cloud, const char *text)
+{
+    int width = txt_width(text) + 8;
+    int max_width = INFO_TAG_RIGHT - INFO_TAG_LEFT + 1;
+
+    if (width > max_width) width = max_width;
+    if (cloud->x + width - 1 > INFO_TAG_RIGHT) {
+        cloud->x = INFO_TAG_LEFT;
+        cloud->y += INFO_TAG_HEIGHT + 2;
+    }
+    if (cloud->y + INFO_TAG_HEIGHT - 1 > INFO_TAG_BOTTOM) return 0;
+
+    SetAPen(rp, 5);
+    rounded_rect(rp, cloud->x, cloud->y, cloud->x + width - 1, cloud->y + INFO_TAG_HEIGHT - 1);
+    txt_fitted(rp, cloud->x + 4, cloud->y + 1, 7, text, width - 8);
+    cloud->x += width + 3;
+    return 1;
+}
+
+static int draw_labeled_tag(
+    struct RastPort *rp,
+    struct InfoTagCloud *cloud,
+    const char *label,
+    const char *value
+)
+{
+    char text[CATALOG_PACKAGE_CAP + 40];
+    sprintf(text, "%s: %s", label, value);
+    return draw_info_tag(rp, cloud, text);
+}
+
+static void draw_language_tags(
+    struct RastPort *rp,
+    struct InfoTagCloud *cloud,
+    const char *codes,
+    int lang
+)
+{
+    char token[CATALOG_LANGUAGES_CAP];
+    char previous[CATALOG_LANGUAGES_CAP] = "";
+    char tag[CATALOG_LANGUAGES_CAP + 32];
+    const char *cursor = codes;
+
+    while (*cursor) {
+        const char *start;
+        size_t token_length;
+
+        while (*cursor == ' ' || *cursor == ',') cursor++;
+        if (!*cursor) break;
+        start = cursor;
+        while (*cursor && *cursor != ' ' && *cursor != ',') cursor++;
+        token_length = (size_t)(cursor - start);
+        if (token_length >= sizeof(token)) token_length = sizeof(token) - 1;
+        memcpy(token, start, token_length);
+        token[token_length] = '\0';
+
+        if (strcmp(token, previous) == 0) continue;
+        strcpy(previous, token);
+        sprintf(tag, "%s: %s", ui_str[lang][STR_LANGUAGE], language_name(token, lang));
+        if (!draw_info_tag(rp, cloud, tag)) return;
+    }
 }
 
 static void draw_info(struct RastPort *rp, int sel, int lang)
 {
     CatalogGame *game = &catalog.games[sel];
     char value[CATALOG_PACKAGE_CAP + 32];
-    char languages[80];
-    int y = 164;
+    struct InfoTagCloud cloud = {INFO_TAG_LEFT, 164};
 
     SetAPen(rp, 1);
     RectFill(rp, 158, 144, 313, 233);
@@ -309,44 +329,30 @@ static void draw_info(struct RastPort *rp, int sel, int lang)
     RectFill(rp, 164, 159, 307, 159);
 
     if (game->publisher[0]) {
-        y = draw_info_pair(rp, y, ui_str[lang][STR_PUBLISHER], game->publisher);
+        draw_labeled_tag(rp, &cloud, ui_str[lang][STR_PUBLISHER], game->publisher);
     }
     if (game->developer[0]) {
-        y = draw_info_pair(rp, y, ui_str[lang][STR_DEVELOPER], game->developer);
+        draw_labeled_tag(rp, &cloud, ui_str[lang][STR_DEVELOPER], game->developer);
     }
-    if (game->year[0] || game->players[0]) {
-        if (game->year[0]) {
-            if (game->players[0]) {
-                sprintf(value, "%s / %s %s", game->year, game->players,
-                        strcmp(game->players, "1") == 0
-                            ? ui_str[lang][STR_PLAYER]
-                            : ui_str[lang][STR_PLAYERS]);
-            } else {
-                sprintf(value, "%s", game->year);
-            }
-            y = draw_info_pair(rp, y, ui_str[lang][STR_YEAR], value);
-        } else {
-            sprintf(value, "%s", game->players);
-            y = draw_info_pair(
-                rp,
-                y,
+    if (game->year[0]) {
+        draw_labeled_tag(rp, &cloud, ui_str[lang][STR_YEAR], game->year);
+    }
+    if (game->players[0]) {
+        sprintf(value, "%s %s", game->players,
                 strcmp(game->players, "1") == 0
                     ? ui_str[lang][STR_PLAYER]
-                    : ui_str[lang][STR_PLAYERS],
-                value
-            );
-        }
+                    : ui_str[lang][STR_PLAYERS]);
+        draw_info_tag(rp, &cloud, value);
     }
     if (game->languages[0]) {
-        format_languages(game->languages, lang, languages, sizeof(languages));
-        y = draw_info_pair(rp, y, ui_str[lang][STR_LANGUAGE], languages);
+        draw_language_tags(rp, &cloud, game->languages, lang);
     }
     if (game->first_package[0]) {
-        y = draw_info_pair(rp, y, ui_str[lang][STR_WHDLOAD], game->first_package);
+        draw_labeled_tag(rp, &cloud, ui_str[lang][STR_WHDLOAD], game->first_package);
     }
     if (game->package_count > 1) {
         sprintf(value, "+%d %s", game->package_count - 1, ui_str[lang][STR_PACKAGES]);
-        txt_fitted(rp, 164, y, 5, value, 150);
+        draw_info_tag(rp, &cloud, value);
     }
     dither_corner(rp, 313, 144, -1,  1);
     dither_corner(rp, 313, 233, -1, -1);
