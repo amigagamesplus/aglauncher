@@ -40,7 +40,6 @@ jobs:
               amiga-launcher/src/catalog.c
           cp amiga-launcher/data/games.idx dist/AGLauncher/games.idx
           cp amiga-launcher/README.md dist/AGLauncher/README.md
-          chmod 755 dist/AGLauncher/aglauncher
           test -s dist/AGLauncher/aglauncher
           test -s dist/AGLauncher/games.idx
 

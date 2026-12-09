@@ -29,3 +29,4 @@ Run `Build Amiga launcher` manually from the repository's **Actions** tab using 
 It uploads `aglauncher-amigaos-m68k`, containing the executable, `games.idx`, and this README. The
 included catalog is a 39-game sample. Download the artifact from the completed workflow run, copy
 its files into one Amiga drawer, and run `aglauncher games.idx` from AmigaDOS.
+If AmigaDOS reports that the program is not executable after copying it, run `Protect aglauncher +e`.
