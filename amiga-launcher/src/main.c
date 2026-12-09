@@ -165,10 +165,141 @@ static void draw_list(struct RastPort *rp, int top, int sel)
     for (i = 0; i < ROWS; i++) draw_row(rp, top, top + i, sel);
 }
 
-static void draw_info(struct RastPort *rp, int sel)
+enum {
+    STR_SEARCH_TITLE = 0,
+    STR_NOT_FOUND,
+    STR_NO_COVER,
+    STR_PUBLISHER,
+    STR_DEVELOPER,
+    STR_YEAR,
+    STR_PLAYER,
+    STR_PLAYERS,
+    STR_LANGUAGE,
+    STR_WHDLOAD,
+    STR_PACKAGES,
+    STR_COUNT
+};
+
+static const char * const ui_str[2][STR_COUNT] = {
+    { "BUSCAR TITULO:", "No encontrado", "SIN CARATULA",
+      "Editora", "Desarrollo", "Año", "jugador", "jugadores",
+      "Idioma", "WHDLoad", "paquetes" },
+    { "SEARCH TITLE:", "Not found", "NO COVER",
+      "Publisher", "Developer", "Year", "player", "players",
+      "Language", "WHDLoad", "packages" }
+};
+
+static const char *language_name(const char *code, int lang)
+{
+    static const struct {
+        const char *code;
+        const char *spanish;
+        const char *english;
+    } names[] = {
+        { "en", "Ingles", "English" },
+        { "de", "Aleman", "German" },
+        { "fr", "Frances", "French" },
+        { "es", "Espanol", "Spanish" },
+        { "it", "Italiano", "Italian" },
+        { "nl", "Neerlandes", "Dutch" },
+        { "pl", "Polaco", "Polish" }
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        if (strcmp(code, names[i].code) == 0) {
+            return lang == 0 ? names[i].spanish : names[i].english;
+        }
+    }
+    return code;
+}
+
+static void format_languages(const char *codes, int lang, char *output, size_t capacity)
+{
+    char token[CATALOG_LANGUAGES_CAP];
+    char previous[CATALOG_LANGUAGES_CAP] = "";
+    size_t used = 0;
+    const char *cursor = codes;
+
+    if (capacity == 0) return;
+    output[0] = '\0';
+
+    while (*cursor) {
+        const char *start;
+        const char *name;
+        const char *separator;
+        size_t token_length, separator_length, name_length;
+
+        while (*cursor == ' ' || *cursor == ',') cursor++;
+        if (!*cursor) break;
+        start = cursor;
+        while (*cursor && *cursor != ' ' && *cursor != ',') cursor++;
+        token_length = (size_t)(cursor - start);
+        if (token_length >= sizeof(token)) token_length = sizeof(token) - 1;
+        memcpy(token, start, token_length);
+        token[token_length] = '\0';
+
+        if (strcmp(token, previous) == 0) continue;
+        strcpy(previous, token);
+        name = language_name(token, lang);
+        separator = used ? ", " : "";
+        separator_length = strlen(separator);
+        name_length = strlen(name);
+        if (used + separator_length + name_length >= capacity) break;
+        memcpy(output + used, separator, separator_length);
+        used += separator_length;
+        memcpy(output + used, name, name_length);
+        used += name_length;
+        output[used] = '\0';
+    }
+}
+
+static void txt_fitted(struct RastPort *rp, int x, int y, int pen, const char *text, int maxw)
+{
+    char fitted[CATALOG_PACKAGE_CAP + 80];
+    int source_pos = 0, fitted_len = 0, fitted_width = 0;
+    int ellipsis_width = txt_width("...");
+
+    if (txt_width(text) <= maxw) {
+        txt(rp, x, y, pen, text, maxw);
+        return;
+    }
+
+    while (text[source_pos]) {
+        int next_pos = source_pos;
+        int glyph = next_glyph(text, &next_pos);
+        int glyph_width = font_cond_w[glyph];
+        int next_width = fitted_width
+            ? fitted_width + 1 + glyph_width
+            : glyph_width;
+
+        if (next_width + 1 + ellipsis_width > maxw) break;
+        memcpy(fitted + fitted_len, text + source_pos, (size_t)(next_pos - source_pos));
+        fitted_len += next_pos - source_pos;
+        fitted_width = next_width;
+        source_pos = next_pos;
+    }
+    memcpy(fitted + fitted_len, "...", 4);
+    txt(rp, x, y, pen, fitted, maxw);
+}
+
+static int draw_info_pair(struct RastPort *rp, int y, const char *label, const char *value)
+{
+    char heading[32];
+    int label_width;
+
+    sprintf(heading, "%s:", label);
+    label_width = txt_width(heading);
+    txt(rp, 164, y, 3, heading, label_width);
+    txt_fitted(rp, 164 + label_width + 4, y, 5, value, 150 - label_width - 4);
+    return y + 12;
+}
+
+static void draw_info(struct RastPort *rp, int sel, int lang)
 {
     CatalogGame *game = &catalog.games[sel];
-    char buf[CATALOG_PACKAGE_CAP + 24];
+    char value[CATALOG_PACKAGE_CAP + 32];
+    char languages[80];
     int y = 164;
 
     SetAPen(rp, 1);
@@ -178,39 +309,44 @@ static void draw_info(struct RastPort *rp, int sel)
     RectFill(rp, 164, 159, 307, 159);
 
     if (game->publisher[0]) {
-        sprintf(buf, "Pub: %s", game->publisher);
-        txt(rp, 164, y, 5, buf, 150);
-        y += 12;
+        y = draw_info_pair(rp, y, ui_str[lang][STR_PUBLISHER], game->publisher);
     }
     if (game->developer[0]) {
-        sprintf(buf, "Dev: %s", game->developer);
-        txt(rp, 164, y, 5, buf, 150);
-        y += 12;
+        y = draw_info_pair(rp, y, ui_str[lang][STR_DEVELOPER], game->developer);
     }
     if (game->year[0] || game->players[0]) {
-        if (game->year[0] && game->players[0]) {
-            sprintf(buf, "%s - %s players", game->year, game->players);
-        } else if (game->year[0]) {
-            sprintf(buf, "%s", game->year);
+        if (game->year[0]) {
+            if (game->players[0]) {
+                sprintf(value, "%s / %s %s", game->year, game->players,
+                        strcmp(game->players, "1") == 0
+                            ? ui_str[lang][STR_PLAYER]
+                            : ui_str[lang][STR_PLAYERS]);
+            } else {
+                sprintf(value, "%s", game->year);
+            }
+            y = draw_info_pair(rp, y, ui_str[lang][STR_YEAR], value);
         } else {
-            sprintf(buf, "%s players", game->players);
+            sprintf(value, "%s", game->players);
+            y = draw_info_pair(
+                rp,
+                y,
+                strcmp(game->players, "1") == 0
+                    ? ui_str[lang][STR_PLAYER]
+                    : ui_str[lang][STR_PLAYERS],
+                value
+            );
         }
-        txt(rp, 164, y, 5, buf, 150);
-        y += 12;
     }
     if (game->languages[0]) {
-        sprintf(buf, "Lang: %s", game->languages);
-        txt(rp, 164, y, 5, buf, 150);
-        y += 12;
+        format_languages(game->languages, lang, languages, sizeof(languages));
+        y = draw_info_pair(rp, y, ui_str[lang][STR_LANGUAGE], languages);
     }
     if (game->first_package[0]) {
-        sprintf(buf, "WHDLoad: %s", game->first_package);
-        txt(rp, 164, y, 5, buf, 150);
-        y += 12;
+        y = draw_info_pair(rp, y, ui_str[lang][STR_WHDLOAD], game->first_package);
     }
     if (game->package_count > 1) {
-        sprintf(buf, "+%d packages", game->package_count - 1);
-        txt(rp, 164, y, 5, buf, 150);
+        sprintf(value, "+%d %s", game->package_count - 1, ui_str[lang][STR_PACKAGES]);
+        txt_fitted(rp, 164, y, 5, value, 150);
     }
     dither_corner(rp, 313, 144, -1,  1);
     dither_corner(rp, 313, 233, -1, -1);
@@ -280,18 +416,6 @@ static int find_title(const char *query, int start)
     }
     return -1;
 }
-
-enum {
-    STR_SEARCH_TITLE = 0,
-    STR_NOT_FOUND,
-    STR_NO_COVER,
-    STR_COUNT
-};
-
-static const char * const ui_str[2][STR_COUNT] = {
-    { "BUSCAR TITULO:", "No encontrado", "SIN CARATULA" },
-    { "SEARCH TITLE:",  "Not found",     "NO COVER" }
-};
 
 static void draw_cover(struct RastPort *rp, int lang)
 {
@@ -379,11 +503,18 @@ static void draw_screen(struct RastPort *rp, int top, int sel, int lang)
     draw_list(rp, top, sel);
     draw_scrollbar(rp, top);
     draw_cover(rp, lang);
-    draw_info(rp, sel);
+    draw_info(rp, sel, lang);
     draw_counter(rp, sel);
 }
 
-static void update_ui(struct RastPort *rp, int *top, int sel, int old_top, int old_sel)
+static void update_ui(
+    struct RastPort *rp,
+    int *top,
+    int sel,
+    int old_top,
+    int old_sel,
+    int lang
+)
 {
     make_visible(top, sel);
     if (*top != old_top) {
@@ -394,7 +525,7 @@ static void update_ui(struct RastPort *rp, int *top, int sel, int old_top, int o
         draw_row(rp, *top, sel, sel);
     }
     if (sel != old_sel) {
-        draw_info(rp, sel);
+        draw_info(rp, sel, lang);
         draw_counter(rp, sel);
     }
 }
@@ -544,7 +675,7 @@ int main(int argc, char **argv)
                                     not_found = TRUE;
                                 }
                             }
-                            update_ui(rp, &top, sel, old_top, old_sel);
+                            update_ui(rp, &top, sel, old_top, old_sel, lang);
                             draw_search_box(rp, query, not_found, lang);
                         }
                     }
@@ -578,7 +709,7 @@ int main(int argc, char **argv)
             else if (code == KEY_LEFT)  { sel -= ROWS; top -= ROWS; if (sel < 0) sel = 0; }
             else continue;
 
-            update_ui(rp, &top, sel, old_top, old_sel);
+            update_ui(rp, &top, sel, old_top, old_sel, lang);
         }
 
         if (searching) continue;
@@ -597,7 +728,7 @@ int main(int argc, char **argv)
             else if (joy & JOY_DOWN)  { if (sel < catalog.count - 1) sel++; }
             else if (joy & JOY_RIGHT) { sel += ROWS; top += ROWS; if (sel > catalog.count - 1) sel = catalog.count - 1; }
             else if (joy & JOY_LEFT)  { sel -= ROWS; top -= ROWS; if (sel < 0) sel = 0; }
-            update_ui(rp, &top, sel, old_top, old_sel);
+            update_ui(rp, &top, sel, old_top, old_sel, lang);
         }
     }
 

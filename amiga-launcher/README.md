@@ -16,8 +16,8 @@ aglauncher database-builder/workspace/export/games.idx
 
 The catalog must be a JSON array. Each entry must have a string `title` and may have a `packages`
 array of strings. Optional `publisher`, `developer`, `year`, `players`, and `languages` strings are
-shown in the details panel. The launcher shows the first package and indicates how many additional
-packages are available.
+shown in the details panel, with labels and language names following the F1 interface language.
+The launcher shows the first package and indicates how many additional packages are available.
 
 Builds must compile and link both `src/main.c` and `src/catalog.c`.
 
