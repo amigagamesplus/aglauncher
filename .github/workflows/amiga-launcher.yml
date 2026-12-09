@@ -1,14 +1,6 @@
 name: Build Amiga launcher
 
 on:
-  push:
-    paths:
-      - "amiga-launcher/**"
-      - ".github/workflows/amiga-launcher.yml"
-  pull_request:
-    paths:
-      - "amiga-launcher/**"
-      - ".github/workflows/amiga-launcher.yml"
   workflow_dispatch:
 
 permissions:

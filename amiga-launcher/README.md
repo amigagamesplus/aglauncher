@@ -25,7 +25,7 @@ The current generated workspace catalog is a limited sample unless it was genera
 
 ## GitHub Actions artifact
 
-The `Build Amiga launcher` workflow uploads `aglauncher-amigaos-m68k`, containing the executable,
-`games.idx`, and this README. The included catalog is a 39-game sample. Download the artifact from
-the completed workflow run, copy its files into one Amiga drawer, and run `aglauncher games.idx`
-from AmigaDOS.
+Run `Build Amiga launcher` manually from the repository's **Actions** tab using **Run workflow**.
+It uploads `aglauncher-amigaos-m68k`, containing the executable, `games.idx`, and this README. The
+included catalog is a 39-game sample. Download the artifact from the completed workflow run, copy
+its files into one Amiga drawer, and run `aglauncher games.idx` from AmigaDOS.
