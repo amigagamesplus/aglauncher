@@ -8,9 +8,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "catalog.h"
 #include "font_cond.h"
 
-#define TOTAL 3120
 #define ROWS  24
 #define GLYPH_BYTES 16
 #define FONT_BYTES  (97 * GLYPH_BYTES)
@@ -32,18 +32,10 @@
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
 static UWORD *font_chip;   /* la fuente debe estar en Chip RAM para el blitter */
+static Catalog catalog;
 
 static UWORD pal[32] = {
     0x001, 0x024, 0x147, 0x3ac, 0xcde, 0xfff, 0xfd8, 0x000
-};
-
-static const char *titles[24] = {
-    "Agony", "Alien Breed", "Battle Squadron", "Blood Money",
-    "Bubble Bobble", "Cadaver", "Cannon Fodder", "Chambers of Shaolin",
-    "Chaos Engine", "Chuck Rock", "Dungeon Master", "Elite",
-    "Flashback", "Gods", "Hybris", "IK+",
-    "Lemmings", "Menace", "Nebulus", "Pinball Dreams",
-    "Project-X", "Shadow of the Beast", "Speedball 2", "Turrican II"
 };
 
 static void rounded_rect(struct RastPort *rp, int x1, int y1, int x2, int y2)
@@ -135,13 +127,13 @@ static void txt(struct RastPort *rp, int x, int y, int pen, const char *s, int m
 
 static void draw_row(struct RastPort *rp, int top, int idx, int sel)
 {
-    char buf[40];
+    char buf[112];
     int y = 17 + (idx - top) * 9;
 
     SetAPen(rp, 1);
     RectFill(rp, 7, y, 144, y + 8);
-    if (idx < 0 || idx >= TOTAL) return;
-    sprintf(buf, "%04d %s", idx + 1, titles[idx % 24]);
+    if (idx < 0 || idx >= catalog.count) return;
+    sprintf(buf, "%04d %s", idx + 1, catalog.games[idx].title);
     if (idx == sel) {
         int tw = txt_width(buf);
         int x2 = (tw > 134) ? 144 : (10 + tw);
@@ -155,10 +147,15 @@ static void draw_row(struct RastPort *rp, int top, int idx, int sel)
 
 static void draw_scrollbar(struct RastPort *rp, int top)
 {
-    int ty = 17 + (int)(((long)top * (216 - 10)) / (TOTAL - ROWS));
+    int ty;
     SetAPen(rp, 2);
     rounded_rect(rp, 146, 17, 149, 232);
     SetAPen(rp, 3);
+    if (catalog.count <= ROWS) {
+        RectFill(rp, 146, 17, 149, 232);
+        return;
+    }
+    ty = 17 + (int)(((long)top * (216 - 10)) / (catalog.count - ROWS));
     rounded_rect(rp, 146, ty, 149, ty + 9);
 }
 
@@ -170,14 +167,22 @@ static void draw_list(struct RastPort *rp, int top, int sel)
 
 static void draw_info(struct RastPort *rp, int sel)
 {
+    CatalogGame *game = &catalog.games[sel];
+    char buf[CATALOG_PACKAGE_CAP + 24];
+
     SetAPen(rp, 1);
     RectFill(rp, 158, 144, 313, 233);
-    txt(rp, 164, 148, 6, titles[sel % 24], 150);
+    txt(rp, 164, 148, 6, game->title, 150);
     SetAPen(rp, 2);
     RectFill(rp, 164, 159, 307, 159);
-    txt(rp, 164, 164, 5, "1993 - Sensible Software", 150);
-    txt(rp, 164, 176, 5, "Action - 1 Player", 150);
-    txt(rp, 164, 188, 4, "OCS - PAL - 1 MB", 150);
+    if (game->first_package[0]) {
+        sprintf(buf, "WHDLoad: %s", game->first_package);
+        txt(rp, 164, 164, 5, buf, 150);
+    }
+    if (game->package_count > 1) {
+        sprintf(buf, "+%d packages", game->package_count - 1);
+        txt(rp, 164, 176, 5, buf, 150);
+    }
     dither_corner(rp, 313, 144, -1,  1);
     dither_corner(rp, 313, 233, -1, -1);
 }
@@ -187,15 +192,16 @@ static void draw_counter(struct RastPort *rp, int sel)
     char buf[24];
     SetAPen(rp, 0);
     RectFill(rp, 240, 0, 319, 11);
-    sprintf(buf, "%04d / %04d", sel + 1, TOTAL);
+    sprintf(buf, "%04d / %04d", sel + 1, catalog.count);
     txt(rp, 316 - txt_width(buf), 2, 4, buf, 80);
 }
 
 static void make_visible(int *top, int sel)
 {
+    int max_top = catalog.count > ROWS ? catalog.count - ROWS : 0;
     if (sel < *top) *top = sel;
     if (sel >= *top + ROWS) *top = sel - (ROWS - 1);
-    if (*top > TOTAL - ROWS) *top = TOTAL - ROWS;
+    if (*top > max_top) *top = max_top;
     if (*top < 0) *top = 0;
 }
 
@@ -239,9 +245,9 @@ static int find_title(const char *query, int start)
 {
     int i;
     if (!query[0]) return -1;
-    for (i = 0; i < TOTAL; i++) {
-        int idx = (start + i) % TOTAL;
-        if (ci_strstr(titles[idx % 24], query)) return idx;
+    for (i = 0; i < catalog.count; i++) {
+        int idx = (start + i) % catalog.count;
+        if (ci_strstr(catalog.games[idx].title, query)) return idx;
     }
     return -1;
 }
@@ -364,7 +370,7 @@ static void update_ui(struct RastPort *rp, int *top, int sel, int old_top, int o
     }
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     struct NewScreen ns;
     struct NewWindow nw;
@@ -372,20 +378,50 @@ int main(void)
     struct Window *win = NULL;
     struct RastPort *rp;
     struct IntuiMessage *msg;
+    FILE *index_file;
     UWORD *blank = NULL;
     BOOL done = FALSE, searching = FALSE, not_found = FALSE;
     char query[32];
+    char catalog_error[128];
+    const char *index_path;
     int qlen = 0, saved_top = 0, saved_sel = 0, lang = 0;
     UBYTE joy, old_joy = 0;
     int joy_timer = 0;
-    int top = 0, sel = 6, old_top, old_sel;
+    int top = 0, sel = 0, old_top, old_sel;
+    int exit_code = 0;
+
+    if (argc > 2) {
+        fprintf(stderr, "Usage: aglauncher [games.idx]\n");
+        return 1;
+    }
+    index_path = argc == 2 ? argv[1] : "games.idx";
+    index_file = fopen(index_path, "r");
+    if (!index_file) {
+        fprintf(stderr, "Could not open game catalog: %s\n", index_path);
+        return 1;
+    }
+    if (!catalog_read_json(index_file, &catalog, catalog_error, sizeof(catalog_error))) {
+        fclose(index_file);
+        fprintf(stderr, "Could not load game catalog: %s\n", catalog_error);
+        return 1;
+    }
+    fclose(index_file);
+    if (catalog.count > 6) sel = 6;
 
     IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 33);
     GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 33);
-    if (!IntuitionBase || !GfxBase) goto out;
+    if (!IntuitionBase || !GfxBase) {
+        fprintf(stderr, "Could not open required Amiga libraries\n");
+        exit_code = 1;
+        goto out;
+    }
 
     font_chip = (UWORD *)AllocMem(FONT_BYTES, MEMF_CHIP);
-    if (!font_chip) goto out;
+    if (!font_chip) {
+        fprintf(stderr, "Could not allocate chip memory for the font\n");
+        exit_code = 1;
+        goto out;
+    }
     CopyMem((APTR)font_cond_rom, (APTR)font_chip, FONT_BYTES);
 
     memset(&ns, 0, sizeof(ns));
@@ -394,7 +430,11 @@ int main(void)
     ns.Type = CUSTOMSCREEN;
     ns.DefaultTitle = (UBYTE *)"aglauncher";
     scr = OpenScreen(&ns);
-    if (!scr) goto out;
+    if (!scr) {
+        fprintf(stderr, "Could not open the Amiga screen\n");
+        exit_code = 1;
+        goto out;
+    }
     ShowTitle(scr, FALSE);
 
     memset(&nw, 0, sizeof(nw));
@@ -405,7 +445,11 @@ int main(void)
     nw.Type = CUSTOMSCREEN;
     nw.Screen = scr;
     win = OpenWindow(&nw);
-    if (!win) goto out;
+    if (!win) {
+        fprintf(stderr, "Could not open the launcher window\n");
+        exit_code = 1;
+        goto out;
+    }
 
     blank = (UWORD *)AllocMem(16, MEMF_CHIP | MEMF_CLEAR);
     if (blank) SetPointer(win, blank, 1, 16, 0, 0);
@@ -500,8 +544,8 @@ int main(void)
                 continue;
             }
             else if (code == KEY_UP)    { if (sel > 0) sel--; }
-            else if (code == KEY_DOWN)  { if (sel < TOTAL - 1) sel++; }
-            else if (code == KEY_RIGHT) { sel += ROWS; top += ROWS; if (sel > TOTAL - 1) sel = TOTAL - 1; }
+            else if (code == KEY_DOWN)  { if (sel < catalog.count - 1) sel++; }
+            else if (code == KEY_RIGHT) { sel += ROWS; top += ROWS; if (sel > catalog.count - 1) sel = catalog.count - 1; }
             else if (code == KEY_LEFT)  { sel -= ROWS; top -= ROWS; if (sel < 0) sel = 0; }
             else continue;
 
@@ -521,8 +565,8 @@ int main(void)
         if (joy) {
             old_top = top; old_sel = sel;
             if (joy & JOY_UP)         { if (sel > 0) sel--; }
-            else if (joy & JOY_DOWN)  { if (sel < TOTAL - 1) sel++; }
-            else if (joy & JOY_RIGHT) { sel += ROWS; top += ROWS; if (sel > TOTAL - 1) sel = TOTAL - 1; }
+            else if (joy & JOY_DOWN)  { if (sel < catalog.count - 1) sel++; }
+            else if (joy & JOY_RIGHT) { sel += ROWS; top += ROWS; if (sel > catalog.count - 1) sel = catalog.count - 1; }
             else if (joy & JOY_LEFT)  { sel -= ROWS; top -= ROWS; if (sel < 0) sel = 0; }
             update_ui(rp, &top, sel, old_top, old_sel);
         }
@@ -538,5 +582,6 @@ out:
     if (font_chip) FreeMem(font_chip, FONT_BYTES);
     if (GfxBase) CloseLibrary((struct Library *)GfxBase);
     if (IntuitionBase) CloseLibrary((struct Library *)IntuitionBase);
-    return 0;
+    catalog_free(&catalog);
+    return exit_code;
 }

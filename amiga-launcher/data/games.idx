@@ -1,0 +1,286 @@
+[
+  {
+    "id": "game-2d327108a042",
+    "title": "1000cc Turbo",
+    "packages": [
+      "1000ccTurbo_v1.0.lha"
+    ]
+  },
+  {
+    "id": "game-a6cb2ee701a1",
+    "title": "1000Miglia",
+    "packages": [
+      "1000Miglia_v1.2.lha"
+    ]
+  },
+  {
+    "id": "game-8102ceb46f25",
+    "title": "1869",
+    "packages": [
+      "1869_v1.0_AGA.lha",
+      "1869_v1.0_De_AGA_1653.lha",
+      "1869_v1.2.lha",
+      "1869_v1.2_De_0417.lha",
+      "1869_v1.2_Pl.lha"
+    ]
+  },
+  {
+    "id": "game-3cf2e7b1319b",
+    "title": "1943",
+    "packages": [
+      "1943_v1.4.lha"
+    ]
+  },
+  {
+    "id": "game-11b2ea48a2c1",
+    "title": "1st Division Manager",
+    "packages": [
+      "1stDivisionManager_v1.0_1800.lha"
+    ]
+  },
+  {
+    "id": "game-01c7b56ac2df",
+    "title": "20000Leagues Under The Sea",
+    "packages": [
+      "20000LeaguesUnderTheSea_v1.1.lha",
+      "20000LeaguesUnderTheSea_v1.1_Es.lha"
+    ]
+  },
+  {
+    "id": "game-8286f92cde97",
+    "title": "20000Lieues Sous Les Mers",
+    "packages": [
+      "20000LieuesSousLesMers_v1.1_Fr.lha",
+      "20000LieuesSousLesMers_v1.1_Nl.lha"
+    ]
+  },
+  {
+    "id": "game-1389977e418f",
+    "title": "20000Meilen Unter Dem Meer",
+    "packages": [
+      "20000MeilenUnterDemMeer_v1.1_De.lha"
+    ]
+  },
+  {
+    "id": "game-348571cbf7b6",
+    "title": "3001O Connors Fight",
+    "packages": [
+      "3001OConnorsFight_v1.0.lha"
+    ]
+  },
+  {
+    "id": "game-a344f6642e26",
+    "title": "3D Construction Kit",
+    "packages": [
+      "3DConstructionKit_v1.0_1765.lha"
+    ]
+  },
+  {
+    "id": "game-f487c790a696",
+    "title": "3D Galax",
+    "packages": [
+      "3DGalax_v1.0_1085.lha"
+    ]
+  },
+  {
+    "id": "game-127b68cfa592",
+    "title": "3D Pool",
+    "packages": [
+      "3DPool_v1.2_0621.lha"
+    ]
+  },
+  {
+    "id": "game-042848603803",
+    "title": "3D World Boxing",
+    "packages": [
+      "3DWorldBoxing_v1.0_2223.lha"
+    ]
+  },
+  {
+    "id": "game-66a87a74e3e1",
+    "title": "3D World Soccer",
+    "packages": [
+      "3DWorldSoccer_v1.0.lha"
+    ]
+  },
+  {
+    "id": "game-90f149ae917d",
+    "title": "3D World Tennis",
+    "packages": [
+      "3DWorldTennis_v1.0_2224.lha"
+    ]
+  },
+  {
+    "id": "game-cc6d50397bc9",
+    "title": "4D Sports Boxing",
+    "packages": [
+      "4DSportsBoxing_v1.3b_0421.lha"
+    ]
+  },
+  {
+    "id": "game-06a9a526b5a3",
+    "title": "4D Sports Driving & Master Tracks",
+    "packages": [
+      "4DSportsDriving&MasterTracks_v1.2_1461.lha"
+    ]
+  },
+  {
+    "id": "game-ab596fd2906e",
+    "title": "4D Sports Driving",
+    "packages": [
+      "4DSportsDriving_v1.2_1461.lha"
+    ]
+  },
+  {
+    "id": "game-f9ee753b435f",
+    "title": "4th & Inches",
+    "packages": [
+      "4th&Inches_v1.1_1230.lha"
+    ]
+  },
+  {
+    "id": "game-feb186aca79e",
+    "title": "4x4Off Road Racing",
+    "packages": [
+      "4x4OffRoadRacing_v1.0_NTSC_1480.lha"
+    ]
+  },
+  {
+    "id": "game-45f199852756",
+    "title": "5th Gear",
+    "packages": [
+      "5thGear_v1.0_1001.lha"
+    ]
+  },
+  {
+    "id": "game-0edf2024599e",
+    "title": "688Attack Sub",
+    "packages": [
+      "688AttackSub_v1.2_0093.lha"
+    ]
+  },
+  {
+    "id": "game-a6ce77d78f2d",
+    "title": "7Colors",
+    "packages": [
+      "7Colors_v1.1_0956.lha"
+    ]
+  },
+  {
+    "id": "game-3f97611ca032",
+    "title": "9Lives",
+    "packages": [
+      "9Lives_v1.0.lha"
+    ]
+  },
+  {
+    "id": "game-884e72ee4152",
+    "title": "A10Tank Killer",
+    "packages": [
+      "A10TankKiller_v2.0_2Disk_1396.lha",
+      "A10TankKiller_v2.0_3Disk.lha"
+    ]
+  },
+  {
+    "id": "game-dcfb2a9e418e",
+    "title": "A10Tank Killer Extra Missions",
+    "packages": [
+      "A10TankKillerExtraMissions_v2.0_1396.lha"
+    ]
+  },
+  {
+    "id": "game-55c448a1e323",
+    "title": "A320Airbus",
+    "packages": [
+      "A320Airbus_v1.3.lha"
+    ]
+  },
+  {
+    "id": "game-3544085f6457",
+    "title": "A320Airbus Edition Europa",
+    "packages": [
+      "A320AirbusEditionEuropa_v1.3.lha"
+    ]
+  },
+  {
+    "id": "game-1f95f700f675",
+    "title": "A320Airbus Edition USA",
+    "packages": [
+      "A320AirbusEditionUSA_v1.1.lha"
+    ]
+  },
+  {
+    "id": "game-77a8728b29cb",
+    "title": "A320Airbus Vol2",
+    "packages": [
+      "A320AirbusVol2_v1.1_1592.lha"
+    ]
+  },
+  {
+    "id": "game-bdd8de181b8b",
+    "title": "Aaargh!",
+    "packages": [
+      "Aaargh!_v0.1_Arcadia.lha",
+      "Aaargh!_v1.0a_0511.lha"
+    ]
+  },
+  {
+    "id": "game-0bf5d59d87bc",
+    "title": "Abandoned Places2",
+    "packages": [
+      "AbandonedPlaces2_v2.0.lha"
+    ]
+  },
+  {
+    "id": "game-46196ae349b6",
+    "title": "Abandoned Places",
+    "packages": [
+      "AbandonedPlaces_v1.3_1000.lha",
+      "AbandonedPlaces_v1.3_De_0999.lha",
+      "AbandonedPlaces_v1.3_Es.lha"
+    ]
+  },
+  {
+    "id": "game-bf37cc2274fd",
+    "title": "ABC Monday Night Football",
+    "packages": [
+      "ABCMondayNightFootball_v1.01_NTSC_1495.lha"
+    ]
+  },
+  {
+    "id": "game-0b8c31dd3a4c",
+    "title": "Abracadabra",
+    "packages": [
+      "Abracadabra_v1.1_2451.lha"
+    ]
+  },
+  {
+    "id": "game-cb2766cf39b9",
+    "title": "Academy",
+    "packages": [
+      "Academy_v1.2_2943.lha"
+    ]
+  },
+  {
+    "id": "game-7d43cedd10c2",
+    "title": "Ace Ball",
+    "packages": [
+      "AceBall_v1.0_Pl.lha",
+      "AceBall_v1.0_Pl_AGA.lha"
+    ]
+  },
+  {
+    "id": "game-6d5fd5c7d1b4",
+    "title": "ACSYS Demo",
+    "packages": [
+      "ACSYSDemo_v1.11_AGA.lha"
+    ]
+  },
+  {
+    "id": "game-840cf1416b6e",
+    "title": "Action Fighter",
+    "packages": [
+      "ActionFighter_v1.3.1_1243.lha"
+    ]
+  }
+]

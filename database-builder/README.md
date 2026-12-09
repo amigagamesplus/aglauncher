@@ -50,8 +50,9 @@ The POC produces:
 - `workspace/master-database/openretro-match-review.json`: per-game OpenRetro candidates and match status.
 - `workspace/export/games.idx`: temporary JSON distribution catalog.
 
-The distribution format is deliberately provisional; it must match the real AG+ Launcher reader
-before production use.
+The distribution is a JSON array of game records. The Amiga launcher reads each record's `title`
+and `packages` fields; it displays the first package and the number of additional packages. Other
+fields are optional and currently ignored by the launcher.
 
 With `--openretro`, `games.idx` contains exportable OpenRetro fields (`publisher`, `developer`,
 `year`, `players`, `languages`, `description`). WHDLoad variant details remain in the

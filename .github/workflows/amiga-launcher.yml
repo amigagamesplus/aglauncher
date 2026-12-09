@@ -1,0 +1,61 @@
+name: Build Amiga launcher
+
+on:
+  push:
+    paths:
+      - "amiga-launcher/**"
+      - ".github/workflows/amiga-launcher.yml"
+  pull_request:
+    paths:
+      - "amiga-launcher/**"
+      - ".github/workflows/amiga-launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Test catalog reader
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -pedantic \
+            amiga-launcher/src/catalog.c \
+            amiga-launcher/tests/test_catalog.c \
+            -o /tmp/test-catalog
+          /tmp/test-catalog amiga-launcher/data/games.idx
+
+      - name: Cross-compile AmigaOS executable
+        run: |
+          mkdir -p dist/AGLauncher
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work" \
+            --workdir /work \
+            amigadev/crosstools:m68k-amigaos \
+            m68k-amigaos-gcc \
+              -m68000 \
+              -O2 \
+              -Wall \
+              -fomit-frame-pointer \
+              -fbaserel \
+              -mcrt=nix13 \
+              -o dist/AGLauncher/aglauncher \
+              amiga-launcher/src/main.c \
+              amiga-launcher/src/catalog.c
+          cp amiga-launcher/data/games.idx dist/AGLauncher/games.idx
+          cp amiga-launcher/README.md dist/AGLauncher/README.md
+          chmod 755 dist/AGLauncher/aglauncher
+          test -s dist/AGLauncher/aglauncher
+          test -s dist/AGLauncher/games.idx
+
+      - name: Upload Amiga package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aglauncher-amigaos-m68k
+          path: dist/AGLauncher/
+          if-no-files-found: error
+          retention-days: 30
